@@ -1,0 +1,10 @@
+# local data and outputs (never commit raw logs)
+data/
+detections/vendor/
+detections/compiled/
+.env
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/

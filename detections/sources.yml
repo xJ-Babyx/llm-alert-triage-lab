@@ -1,0 +1,24 @@
+# Community detection content. Rules are downloaded at build time, not copied
+# into this repo. SigmaHQ rules are under the Detection Rule License 1.1
+# (https://github.com/SigmaHQ/Detection-Rule-License).
+sigmahq:
+  # Pin a commit so results are reproducible. Update deliberately.
+  commit: 5ba74f214919cf937f1f1c37ea0044940913eca0
+  folders:
+    - rules/windows/process_creation
+    - rules/windows/process_access
+    - rules/windows/image_load
+    - rules/windows/network_connection
+    - rules/windows/create_remote_thread
+    - rules/windows/pipe_created
+    - rules/windows/registry
+    - rules/windows/file
+    - rules/windows/wmi_event
+    - rules/windows/powershell
+    - rules/windows/builtin/security
+  # Low-severity rules are kept on purpose: they create the noise that triage
+  # has to deal with in a real SOC.
+  min_level: low
+  skip_status: [deprecated, unsupported]
+
+# Rules written for this lab live in detections/custom/ and are always built.

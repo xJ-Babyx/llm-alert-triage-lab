@@ -1,0 +1,54 @@
+"""Command line entry point: triage-lab <command>."""
+from __future__ import annotations
+
+import argparse
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(prog="triage-lab", description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p = sub.add_parser("ingest", help="download public datasets and replay them into Elasticsearch")
+    p.add_argument("datasets", nargs="*", help="dataset names from datasets/catalog.yml (default: all)")
+    p.add_argument("--recreate", action="store_true", help="delete and rebuild the events index")
+
+    sub.add_parser("build-rules", help="fetch pinned SigmaHQ rules and compile them to Lucene")
+
+    p = sub.add_parser("detect", help="run compiled rules over the events and write alerts")
+    p.add_argument("--max-per-rule", type=int, default=50)
+
+    p = sub.add_parser("triage", help="send each alert to the model and record a verdict")
+    p.add_argument("--provider", choices=["anthropic", "ollama"])
+    p.add_argument("--limit", type=int, help="only triage the first N untriaged alerts")
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--fresh", action="store_true", help="ignore earlier verdicts and start over")
+
+    sub.add_parser("label", help="add new alerts to datasets/labels.csv for hand labelling")
+
+    p = sub.add_parser("score", help="score verdicts against the labels and write a report")
+    p.add_argument("--provider", default=None)
+
+    args = parser.parse_args()
+    if args.cmd == "ingest":
+        from .ingest import ingest
+        ingest(args.datasets, recreate=args.recreate)
+    elif args.cmd == "build-rules":
+        from .rules import build
+        build()
+    elif args.cmd == "detect":
+        from .detect import detect
+        detect(max_per_rule=args.max_per_rule)
+    elif args.cmd == "triage":
+        from .run import run
+        run(args.provider, limit=args.limit, workers=args.workers, resume=not args.fresh)
+    elif args.cmd == "label":
+        from .evaluate import export_for_labelling
+        export_for_labelling()
+    elif args.cmd == "score":
+        from .config import settings
+        from .evaluate import score
+        score(args.provider or settings.provider)
+
+
+if __name__ == "__main__":
+    main()

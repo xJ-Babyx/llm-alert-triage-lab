@@ -1,0 +1,46 @@
+# Public attack recordings from the OTRF Security Datasets project
+# (https://github.com/OTRF/Security-Datasets, MIT licence).
+# Each recording holds the attack plus the normal background noise of the
+# lab hosts, which is what makes it useful for false-positive work.
+base_url: https://raw.githubusercontent.com/OTRF/Security-Datasets/master/datasets/atomic/windows
+datasets:
+  - name: mimikatz_logonpasswords
+    path: credential_access/host/empire_mimikatz_logonpasswords.zip
+    attack: [T1003.001]
+    summary: Empire runs Mimikatz sekurlsa::logonpasswords against LSASS
+  - name: lsass_dump_comsvcs
+    path: credential_access/host/psh_lsass_memory_dump_comsvcs.zip
+    attack: [T1003.001]
+    summary: PowerShell dumps LSASS with comsvcs.dll MiniDump
+  - name: sam_copy_esentutl
+    path: credential_access/host/cmd_sam_copy_esentutl.zip
+    attack: [T1003.002]
+    summary: esentutl.exe copies the SAM hive
+  - name: launcher_vbs
+    path: execution/host/empire_launcher_vbs.zip
+    attack: [T1059.005, T1059.001]
+    summary: VBScript launcher starts an Empire PowerShell stager
+  - name: mshta_vbscript_psh
+    path: defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip
+    attack: [T1218.005]
+    summary: mshta.exe runs VBScript that starts PowerShell
+  - name: uac_bypass_fodhelper
+    path: privilege_escalation/host/empire_uac_shellapi_fodhelper.zip
+    attack: [T1548.002]
+    summary: UAC bypass through the fodhelper.exe registry hijack
+  - name: run_key_persistence
+    path: persistence/host/empire_persistence_registry_modification_run_keys_elevated_user.zip
+    attack: [T1547.001]
+    summary: Run key persistence written by an elevated user
+  - name: schtask_create
+    path: lateral_movement/host/schtask_create.zip
+    attack: [T1053.005]
+    summary: Scheduled task created for execution
+  - name: psexec_svcctl
+    path: lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip
+    attack: [T1569.002, T1021.002]
+    summary: PsExec-style remote service creation over SVCCTL
+  - name: wmi_exec_method
+    path: lateral_movement/host/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod.zip
+    attack: [T1047]
+    summary: Remote process creation through WMI ExecMethod

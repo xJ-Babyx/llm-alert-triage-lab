@@ -1,0 +1,42 @@
+# Local lab stack. Security is disabled for a single-user lab bound to
+# localhost only. Do not expose these ports to a network.
+services:
+  elasticsearch:
+    image: elasticsearch:${ELASTIC_VERSION:-9.6.0}
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      retries: 30
+
+  kibana:
+    image: kibana:${ELASTIC_VERSION:-9.6.0}
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+
+  # Optional local model, only needed with TRIAGE_PROVIDER=ollama.
+  # Start with: docker compose --profile ollama up -d
+  # (On a Mac, install Ollama natively instead to use the GPU.)
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  esdata:
+  ollama:
