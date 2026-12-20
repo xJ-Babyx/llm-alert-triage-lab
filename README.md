@@ -63,8 +63,12 @@ ant auth login   # or set ANTHROPIC_API_KEY in .env
 .venv/bin/triage-lab score
 ```
 
+No Docker? `triage-lab export-contexts` saves every alert's evidence to
+`data/contexts.jsonl`, and `triage-lab triage --offline` runs from that file
+with only Python and an API key.
+
 Each command is also available on its own: `triage-lab ingest`,
-`build-rules`, `detect`, `prelabel`, `triage`, `score`.
+`build-rules`, `detect`, `prelabel`, `export-contexts`, `triage`, `score`.
 
 ## Verdict format (illustrative example)
 

@@ -22,6 +22,10 @@ def main() -> None:
     p.add_argument("--limit", type=int, help="only triage the first N untriaged alerts")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--fresh", action="store_true", help="ignore earlier verdicts and start over")
+    p.add_argument("--offline", action="store_true",
+                   help="read evidence from data/contexts.jsonl instead of Elasticsearch")
+
+    sub.add_parser("export-contexts", help="save evidence bundles so triage can run without Elasticsearch")
 
     sub.add_parser("label", help="add new alerts to datasets/labels.csv for hand labelling")
 
@@ -42,7 +46,11 @@ def main() -> None:
         detect(max_per_rule=args.max_per_rule)
     elif args.cmd == "triage":
         from .run import run
-        run(args.provider, limit=args.limit, workers=args.workers, resume=not args.fresh)
+        run(args.provider, limit=args.limit, workers=args.workers, resume=not args.fresh,
+            offline=args.offline)
+    elif args.cmd == "export-contexts":
+        from .run import export_contexts
+        export_contexts()
     elif args.cmd == "label":
         from .evaluate import export_for_labelling
         export_for_labelling()
