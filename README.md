@@ -93,7 +93,8 @@ from that file with nothing more than Python and an API key.
 Each stage is also available as its own command: `triage-lab ingest`,
 `build-rules`, `detect`, `prelabel`, `export-contexts`, `triage` and `score`.
 `triage-lab showcase <results folder>` builds the results explorer in `site/`
-along with the chart in `docs/img/`.
+along with the chart in `docs/img/`. `triage-lab review-sheet` and
+`apply-review` handle the hand review of the labels ([how](docs/label-review.md)).
 
 ## Verdict format (illustrative example)
 

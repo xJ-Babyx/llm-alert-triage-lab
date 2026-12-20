@@ -85,3 +85,29 @@ def test_showcase_summary_and_escaping(tmp_path, monkeypatch):
     page = (tmp_path / "site" / "index.html").read_text()
     assert "</script><b>" not in page
     assert "<svg" in (tmp_path / "chart.svg").read_text()
+
+
+def test_review_decisions_flip_and_override(tmp_path):
+    from openpyxl import Workbook
+
+    from triage import review
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Review"
+    ws.append(["Group", "Suggested label", "Decision", "Reason", "Status"])
+    ws.append(["G01", "malicious", "Confirm", "", "Done"])
+    ws.append(["G02", "benign", "Change", "Attacker's agent ran it", "Done"])
+    ws.append(["G03", "benign", "Change", "", "Unsure"])
+    alerts = wb.create_sheet("Alerts")
+    alerts.append(["Group", "Alert ID"] + [""] * 9)
+    alerts.append(["G01", "a1"] + [""] * 7 + ["benign", "Background noise"])
+    alerts.append(["G01", "a2"] + [""] * 9)
+    alerts.append(["G02", "a3"] + [""] * 9)
+    alerts.append(["G03", "a4"] + [""] * 9)
+    path = tmp_path / "review.xlsx"
+    wb.save(path)
+
+    decisions = review.read_decisions(str(path))
+    assert decisions == {"a1": ("benign", "Background noise"), "a2": ("malicious", ""),
+                         "a3": ("malicious", "Attacker's agent ran it")}

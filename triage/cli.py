@@ -31,6 +31,14 @@ def main() -> None:
 
     sub.add_parser("prelabel", help="fill suggested labels from datasets/labelling_rules.yml")
 
+    p = sub.add_parser("review-sheet", help="write the label review workbook, one row per group of alerts")
+    p.add_argument("results", help="for example results/2026-12-20-claude-opus-5-5")
+    p.add_argument("--out", help="default: data/label-review.xlsx")
+
+    p = sub.add_parser("apply-review", help="write decisions from a filled-in review workbook to labels.csv")
+    p.add_argument("sheet", help="the filled-in .xlsx")
+    p.add_argument("--dry-run", action="store_true", help="show what would change without writing")
+
     p = sub.add_parser("score", help="score verdicts against the labels and write a report")
     p.add_argument("--provider", default=None)
 
@@ -60,6 +68,12 @@ def main() -> None:
     elif args.cmd == "prelabel":
         from .evaluate import prelabel
         prelabel()
+    elif args.cmd == "review-sheet":
+        from .review import write_sheet
+        write_sheet(args.results, args.out)
+    elif args.cmd == "apply-review":
+        from .review import apply_review
+        apply_review(args.sheet, dry_run=args.dry_run)
     elif args.cmd == "showcase":
         from .showcase import build
         build(args.results)

@@ -11,6 +11,7 @@ license = "MIT"
 dependencies = [
   "anthropic>=2.23",
   "elasticsearch>=9,<10",
+  "openpyxl>=3.1",
   "pydantic>=2",
   "pysigma>=2.5",
   "pysigma-backend-elasticsearch>=2.3",
