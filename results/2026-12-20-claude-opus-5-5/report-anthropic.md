@@ -1,28 +1,28 @@
-# Triage results: anthropic
+# Triage results: Claude Opus 5.5
 
-Scored alerts: **268** (187 malicious, 81 benign by hand label)
+This run scored 268 alerts against reviewed labels: 187 malicious and 81 benign. An alert only left the queue if the model called it `benign` with `high` confidence.
 
-| Metric | Without triage | With triage |
-|---|---|---|
-| Alerts an analyst must review | 268 | 206 |
+| Metric | Before triage | After triage |
+|---|---:|---:|
+| Alerts to review | 268 | 206 |
 | False positives in the queue | 81 | 19 |
-| False-positive reduction | - | **76.5%** |
-| True positives kept (recall) | 100% | **100.0%** |
-| Missed attacks (suppressed malicious) | 0 | **0** |
+| False-positive reduction | — | 76.5% |
+| Malicious alerts kept | 187 of 187 | 187 of 187 |
+| Malicious alerts closed | 0 | 0 |
 
-Only `benign` verdicts with `high` confidence are suppressed. Everything else stays in the queue.
+## What the model said
 
-## Verdicts against labels
+| Reviewed label | `true_positive` | `needs_review` | `benign` |
+|---|---:|---:|---:|
+| Malicious | 181 | 0 | 6 |
+| Benign | 0 | 0 | 81 |
 
-| Label \ Verdict | true_positive | needs_review | benign |
-|---|---|---|---|
-| malicious | 181 | 0 | 6 |
-| benign | 0 | 0 | 81 |
+The six malicious alerts marked `benign` came from the SMB logon rule. All six were medium confidence, so none were closed. The gate kept queue recall at 100% even though the model got six verdicts wrong.
 
 ## By rule
 
 | Rule | Malicious | Benign | Suppressed |
-|---|---|---|---|
+|---|---:|---:|---:|
 | Suspicious PowerShell Invocations - Generic - PowerShell Module | 50 | 0 | 0 |
 | Alternate PowerShell Hosts - PowerShell Module | 0 | 50 | 31 |
 | Esentutl Volume Shadow Copy Service Keys | 37 | 0 | 0 |
@@ -79,7 +79,6 @@ Only `benign` verdicts with `high` confidence are suppressed. Everything else st
 | Potential WMI Lateral Movement WmiPrvSE Spawned PowerShell | 1 | 0 | 0 |
 | WmiPrvSE Spawned A Process | 1 | 0 | 0 |
 
-## Cost and speed
+## Time and token use
 
-- Input tokens: 1,252,790 · output tokens: 159,789
-- Mean seconds per alert: 6.3
+The run averaged 6.3 seconds per alert. It used 1,252,790 input tokens and 159,789 output tokens.

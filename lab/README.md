@@ -1,37 +1,23 @@
 # Phase 4: live lab plan
 
-The replay pipeline answers the question "does triage work on known
-recordings?". The live lab goes a step further and adds fresh telemetry where I
-know the ground truth because I ran the attacks myself.
+The replay lab tells me how triage handles existing recordings. For the next phase, I want fresh Windows telemetry and a record of what generated it, so I can check the labels without relying on the triage verdict.
 
 ## Hosts
 
-* A Windows Server domain controller (Microsoft evaluation ISO, 180 days)
-* A Windows 11 workstation joined to the domain (evaluation ISO)
-* An optional Linux host for the Elastic Agent Fleet Server
+- Windows Server domain controller using the 180-day Microsoft evaluation ISO
+- Domain-joined Windows 11 workstation using the evaluation ISO
+- Optional Linux host for Elastic Agent Fleet Server
 
-The two Windows VMs need roughly 8 GB of RAM between them, plus another 4 GB for
-Elastic.
+Allow roughly 8 GB of RAM for the two Windows VMs and another 4 GB for Elastic.
 
 ## Telemetry
 
-* Sysmon with a public config ([sysmon-modular](https://github.com/olafhartong/sysmon-modular)
-  or [SwiftOnSecurity](https://github.com/SwiftOnSecurity/sysmon-config))
-* Windows Security auditing, covering process creation with command lines,
-  logons and object access on LSASS
-* Elastic Agent (Windows integration) to ship it all into the same stack
+Use Sysmon with a public configuration such as [sysmon-modular](https://github.com/olafhartong/sysmon-modular) or [SwiftOnSecurity](https://github.com/SwiftOnSecurity/sysmon-config). Collect Windows Security events for process creation, including command lines, logons and LSASS object access. Use Elastic Agent’s Windows integration to send the events to the same stack.
 
-## Ground truth
+## Labels
 
-* **Malicious:** [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team)
-  tests, with every run logged with a start and end time, so that alerts from
-  the test's process tree within that window are labelled malicious
-  automatically.
-* **Benign:** scripted admin activity, such as software installs, GPO updates
-  and PowerShell admin scripts, run in separate logged windows.
+Keep separate logs for approved security validation and routine admin work. Record the start and end of each run, then check whether an alert traces back to the test or to ordinary activity such as a software install, GPO update or admin script. A timestamp helps narrow the search; it doesn’t establish the label on its own.
 
 ## Still to decide
 
-* The hypervisor (VirtualBox, Hyper-V or VMware) depends on the host machine.
-* Elastic Agent writes ECS fields, so the rules will need the `ecs_windows`
-  pySigma pipeline in place of the replay pipeline.
+I haven’t picked a hypervisor. The choice between VirtualBox, Hyper-V and VMware depends on the host. Elastic Agent writes ECS fields, so the live lab will need the `ecs_windows` pySigma pipeline instead of the replay pipeline.

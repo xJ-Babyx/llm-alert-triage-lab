@@ -1,77 +1,39 @@
 # Label review
 
-The labels in `datasets/labels.csv` were first suggested from each recording's documented attack. I reviewed all 268 on 20 December 2026 and confirmed every one, so the headline results (a 76.5 per cent false-positive reduction at 100 per cent recall) now stand on reviewed labels. The findings explain [how the review was done](findings.md#how-the-labels-were-reviewed).
+I reviewed all 268 suggested labels on 20 December 2026. None changed, so neither did the scores: 76.5% fewer false positives in the queue, with all 187 malicious alerts still visible. Here’s the process to use when new alerts are added.
 
-This file explains how to review the labels and re-score the results, which is needed again whenever new alerts are added.
+## What to check
 
-## How to review a label
+Read the triggering event, the process ancestry and any related activity from the same process. Check those details against the recording’s documentation. Confirm or change the label and leave a short reason that points to the evidence. Don’t use the triage verdict to decide what the label should be.
 
-For each alert:
-
-1. Read the triggering event, the process ancestry and what the same process did next.
-2. Confirm or correct the label (`malicious` or `benign`).
-3. Write a short reason, naming the evidence the decision rests on.
-4. Change the status from `suggested` to `reviewed`.
-
-Decide from the evidence and the recording's documentation, never from the model's verdict.
-
-## The review sheet
-
-Reviewing 268 alerts one by one is slow, and most alerts from the same rule in
-the same recording look alike. So I review them in groups.
+## Build the review sheet
 
 ```bash
 triage-lab review-sheet results/2026-12-20-claude-opus-5-5
 ```
 
-This writes `data/label-review.xlsx`, with one row per group of alerts that
-share a recording, a Sigma rule and a suggested label (90 groups). Each row
-shows the triggering event, the process ancestry, the same process's other
-activity, the recording's documented attack and the reason for the suggested
-label. Where the alerts in a group differ, the row shows how many different
-values there are and the most common ones. The Alerts sheet lists every alert
-on its own.
+This writes `data/label-review.xlsx`. The main sheet has 90 groups, one per recording, Sigma rule and suggested label. It shows the evidence and the reason for the suggested label. Where field values differ within a group, it shows how many distinct values there are and which ones are most common. The Alerts sheet shows individual alerts.
 
-For each group I fill in three columns:
+Fill in three columns for each group:
 
-* **Decision:** `Confirm` keeps the suggested label and `Change` flips it.
-* **Reason:** the evidence the decision rests on. It is required for a change.
-  If I leave it blank on a confirm, the existing reason is kept.
-* **Status:** `Done` once decided. `Unsure` rows are skipped and stay suggested.
+- `Decision`: `Confirm` keeps the label; `Change` flips it.
+- `Reason`: explain the evidence. Required for a change; a blank confirmation keeps the existing reason.
+- `Status`: mark finished groups `Done`. Groups marked `Unsure` stay suggested.
 
-If one alert in a group doesn't fit, I give it its own label and reason in the
-Override columns on the Alerts sheet, which win over the group decision for
-that alert only.
+If one alert doesn’t fit the group, use the Override columns on the Alerts sheet. That decision applies only to that alert. The workbook uses the model verdict to order rows and flag disagreements, not as evidence for the label.
 
-The model's verdict is only used to put the rows in order and to flag the
-disagreements. It isn't shown as evidence.
+## Where to start
 
-When I've finished:
+Start with disagreements between the model and the suggested labels. Then check the 19 benign alerts the model left in the queue. Next, check the 187 malicious alerts, paying attention to near-duplicates and normal activity that happened during a recording. Finish with the remaining benign alerts, spot-checking individual rows where the group evidence is clear.
+
+## Apply the review and re-score
 
 ```bash
-triage-lab apply-review data/label-review.xlsx --dry-run   # check what will change
+triage-lab apply-review data/label-review.xlsx --dry-run
 triage-lab apply-review data/label-review.xlsx
 triage-lab score
 ```
 
-`apply-review` writes every `Done` group into `datasets/labels.csv` with
-`label_source` set to `reviewed` and my reason in the notes, and lists every
-label that changed. `prelabel` never overwrites a reviewed row.
+`apply-review` marks completed rows as `reviewed` in `datasets/labels.csv`, saves the reasons and lists any changes. `prelabel` won’t overwrite a reviewed row.
 
-## Order of review
-
-Review in this order, so that the labels most likely to change the score are checked first.
-
-1. **Disagreements.** Alerts where the model's verdict and the suggested label differ. Labelling errors are most likely here, and they move the score.
-2. **Remaining false positives.** The 19 benign alerts still in the queue after triage. Confirm each one really is benign. If one turns out to be malicious, recall is unaffected and the finding is worth reporting.
-3. **Attack alerts.** The 187 alerts labelled `malicious`, especially near-duplicates from the same recording. Not every alert raised during an attack recording is part of the attack. This is the most common labelling mistake.
-4. **Everything else.** Spot-check the remaining benign alerts, most of which are obvious.
-
-## When the review is finished
-
-- [x] Every row in `datasets/labels.csv` is marked `reviewed`.
-- [x] `triage-lab score` has been re-run against the reviewed labels.
-- [x] Any label changes and their effect on the numbers are recorded in `docs/findings.md`.
-- [x] The README, the results page and the profile README show the re-scored numbers.
-- [x] The provisional banner is removed from the results page.
-- [x] The README's Status and Roadmap mark Phase 2 human review as complete.
+For this run, all rows were marked reviewed and the scores were regenerated. The findings record that no labels changed. The README, results page and profile use the reviewed numbers, and the provisional banner has been removed.
