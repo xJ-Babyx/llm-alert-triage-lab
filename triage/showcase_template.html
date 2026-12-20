@@ -3,193 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Alert Triage Lab: results explorer</title>
+<title>triage-lab results</title>
 <style>
   :root {
-    color-scheme: dark;
-    --bg: #0d1117; --panel: #161b22; --panel-2: #1c2330; --line: #2a3240;
-    --text: #e6edf3; --muted: #9aa4b2; --accent: #338ced;
-    --mal: #eb6263; --ben: #0aac23; --rev: #d28e05;
-    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --bg: #f5f6f8; --panel: #ffffff; --line: #d3d6db; --line-soft: #e6e8eb;
+    --text: #1f2328; --muted: #5c6670; --head: #2b2f33;
+    --mal: #b42318; --ben: #2e6b30; --rev: #8a5a00; --link: #0b5cad;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
-  a { color: var(--accent); }
-  header { padding: 28px 32px 8px; max-width: 1280px; margin: 0 auto; }
-  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0; }
-  .note { margin: 16px 0 0; padding: 10px 14px; border: 1px solid #5a4a1a; background: #2a2210;
-          border-radius: 8px; color: #f0d58c; }
-  main { max-width: 1280px; margin: 0 auto; padding: 8px 32px 48px; }
-  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
-  .kpi .v { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; }
-  .kpi .l { color: var(--muted); font-size: 13px; }
-  .bars { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
-  .bar-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; margin: 8px 0; }
-  .bar-row .name { color: var(--muted); }
-  .track { display: flex; flex-direction: column; gap: 3px; }
-  .bar { height: 14px; border-radius: 0 4px 4px 0; display: flex; align-items: center; }
-  .bar span { margin-left: calc(100% + 8px); white-space: nowrap; font-size: 12px; color: var(--text); }
-  .legend { display: flex; gap: 18px; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 12px; align-items: center; }
-  input, select { background: var(--panel); color: var(--text); border: 1px solid var(--line);
-                  border-radius: 6px; padding: 7px 10px; font: inherit; }
-  input[type=search] { min-width: 260px; flex: 1; }
-  .count { color: var(--muted); margin-left: auto; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-  .table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
-                overflow: auto; max-height: 72vh; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { position: sticky; top: 0; background: var(--panel-2); font-weight: 600; color: var(--muted);
-       font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
-  tbody tr { cursor: pointer; }
-  tbody tr:hover { background: #1f2733; }
-  tbody tr.sel { background: #1d2a3d; }
-  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
-          border: 1px solid currentColor; white-space: nowrap; }
-  .malicious, .true_positive { color: var(--mal); }
-  .benign { color: var(--ben); }
-  .needs_review, .unlabelled { color: var(--rev); }
-  .closed { color: var(--muted); font-size: 12px; }
-  .detail { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
-            position: sticky; top: 16px; align-self: start; max-height: 72vh; overflow: auto; }
-  .detail h2 { font-size: 16px; margin: 0 0 6px; }
-  .detail h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
-               margin: 18px 0 6px; }
-  .detail p { margin: 0; }
-  .detail ul { margin: 0; padding-left: 18px; }
-  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
-  pre { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
-        white-space: pre-wrap; word-break: break-all; margin: 0; }
-  .meta { color: var(--muted); font-size: 12px; }
-  .row-flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
-  footer { color: var(--muted); max-width: 1280px; margin: 0 auto; padding: 0 32px 40px; font-size: 13px; }
-  @media (max-width: 900px) {
-    .kpis { grid-template-columns: repeat(2, 1fr); }
-    .layout { grid-template-columns: 1fr; }
-    .detail { position: static; max-height: none; }
-  }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 13px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--link); }
+  .topbar { background: var(--head); color: #e8eaed; padding: 8px 16px; display: flex; gap: 16px;
+            align-items: baseline; font-size: 13px; }
+  .topbar b { font-weight: 600; }
+  .topbar .run { color: #aab1b9; font-family: var(--mono); font-size: 12px; }
+  .wrap { padding: 12px 16px 24px; }
+  .notice { border: 1px solid #d8c48a; background: #fbf6e5; padding: 6px 10px; margin-bottom: 12px; }
+  .summary { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
+  .box { background: var(--panel); border: 1px solid var(--line); }
+  .box h2 { margin: 0; padding: 6px 10px; font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--line);
+            background: #fafbfc; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); background: #fafbfc; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+  .stats { min-width: 420px; }
+  .stats td:first-child { color: var(--muted); }
+  .spark { display: inline-block; height: 8px; background: #8c959f; vertical-align: middle; margin-right: 6px; }
+  .spark.after { background: #4a6fa5; }
+  .policy { max-width: 420px; padding: 8px 10px; color: var(--muted); }
+  .policy p { margin: 0 0 6px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 10px;
+             border-bottom: 1px solid var(--line); background: #fafbfc; }
+  input, select { font: inherit; border: 1px solid var(--line); background: #fff; padding: 3px 6px; color: var(--text); }
+  #f-rule { max-width: 260px; }
+  input[type=search] { width: 280px; font-family: var(--mono); font-size: 12px; }
+  .count { margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .main { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 12px; }
+  .list { max-height: 640px; overflow: auto; }
+  .list thead th { position: sticky; top: 0; z-index: 1; }
+  .list tbody tr { cursor: pointer; }
+  .list tbody tr:hover td { background: #f1f4f8; }
+  .list tbody tr.sel td { background: #e3ebf6; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .t-malicious, .t-true_positive { color: var(--mal); }
+  .t-benign { color: var(--ben); }
+  .t-needs_review, .t-unlabelled { color: var(--rev); }
+  .flag { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .flag.diff { color: var(--mal); font-weight: 600; }
+  .detail { max-height: 690px; overflow: auto; }
+  .detail .empty { padding: 10px; color: var(--muted); }
+  .kv th { width: 120px; font-weight: 500; }
+  .kv td { word-break: break-word; }
+  .section { padding: 6px 10px 8px; border-top: 1px solid var(--line-soft); }
+  .section h3 { margin: 0 0 3px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+  .section p { margin: 0; }
+  .section ul { margin: 0; padding-left: 16px; font-family: var(--mono); font-size: 12px; }
+  pre { margin: 0; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all;
+        background: #f6f8fa; border: 1px solid var(--line-soft); padding: 6px; }
+  footer { color: var(--muted); padding: 0 16px 20px; font-size: 12px; }
+  @media (max-width: 1000px) { .main { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>LLM Alert Triage Lab</h1>
-  <p class="sub" id="sub"></p>
-  <p class="note" id="note"></p>
-</header>
-<main>
-  <section class="kpis" id="kpis"></section>
-  <section class="bars" aria-label="Before and after triage">
-    <div class="legend">
-      <span><i class="sw" style="background:#7d8590"></i>Without triage</span>
-      <span><i class="sw" style="background:var(--accent)"></i>With triage</span>
-    </div>
-    <div id="bars"></div>
-  </section>
+<div class="topbar"><b>triage-lab</b><span>results</span><span class="run" id="run"></span></div>
+<div class="wrap">
+  <div class="notice" id="note"></div>
 
-  <section class="filters" aria-label="Filters">
-    <input type="search" id="q" placeholder="Search rule, command line, reasoning, host...">
-    <select id="f-label"><option value="">Any label</option><option>malicious</option><option>benign</option></select>
-    <select id="f-verdict"><option value="">Any verdict</option><option>true_positive</option>
-      <option>benign</option><option>needs_review</option></select>
-    <select id="f-outcome"><option value="">Any outcome</option><option value="closed">Auto-closed</option>
-      <option value="queue">Kept in queue</option><option value="disagree">Model disagrees with label</option></select>
-    <select id="f-rule"><option value="">Any rule</option></select>
-    <span class="count" id="count"></span>
-  </section>
-
-  <section class="layout">
-    <div class="table-wrap">
+  <div class="summary">
+    <div class="box stats">
+      <h2>Summary</h2>
       <table>
-        <thead><tr><th>Rule</th><th>Recording</th><th>Label</th><th>Model verdict</th></tr></thead>
-        <tbody id="rows"></tbody>
+        <thead><tr><th></th><th class="n">no triage</th><th class="n">with triage</th><th style="width:150px"></th></tr></thead>
+        <tbody id="stats"></tbody>
       </table>
     </div>
-    <aside class="detail" id="detail" aria-live="polite"></aside>
-  </section>
-</main>
+    <div class="box policy">
+      <p id="desc"></p>
+      <p>An alert is only closed when the verdict is <span class="mono">benign</span> with
+         <span class="mono">high</span> confidence, and anything else, including errors and refusals, stays in the queue.</p>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="box">
+      <div class="filters">
+        <input type="search" id="q" placeholder="search: rule, host, command line, reasoning">
+        <select id="f-label"><option value="">label: any</option><option value="malicious">label: malicious</option>
+          <option value="benign">label: benign</option></select>
+        <select id="f-verdict"><option value="">verdict: any</option><option value="true_positive">verdict: true_positive</option>
+          <option value="benign">verdict: benign</option><option value="needs_review">verdict: needs_review</option></select>
+        <select id="f-outcome"><option value="">outcome: any</option><option value="closed">outcome: closed</option>
+          <option value="queue">outcome: in queue</option><option value="disagree">verdict disagrees with label</option></select>
+        <select id="f-rule"><option value="">rule: any</option></select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="list">
+        <table>
+          <thead><tr><th>rule</th><th>recording</th><th>host</th><th>label</th><th>verdict</th><th>conf.</th><th>outcome</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="box detail" id="detail" aria-live="polite"></div>
+  </div>
+</div>
 <footer id="foot"></footer>
 
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (() => {
-  // Every string below came from attack logs or a model: it is only ever set with textContent.
+  // Strings here come from attack logs and model output: only ever set with textContent.
   const DATA = JSON.parse(document.getElementById("data").textContent);
   const S = DATA.summary, ROWS = DATA.rows;
   const $ = (id) => document.getElementById(id);
   const el = (tag, text, cls) => { const n = document.createElement(tag);
     if (text !== undefined && text !== null) n.textContent = text; if (cls) n.className = cls; return n; };
   const pct = (n, d) => d ? (100 * n / d).toFixed(1) + "%" : "n/a";
+  const shortHost = (h) => (h || "").split(".")[0];
 
-  $("sub").textContent = `${S.alerts} Sigma alerts from public OTRF attack recordings, triaged by ` +
-    `${S.models.join(", ") || "the model"}. Run: ${DATA.run}.`;
+  $("run").textContent = DATA.run;
   $("note").textContent = S.suggested_labels
-    ? `Scored against suggested labels: ${S.suggested_labels} of ${S.alerts} labels come from each ` +
-      `recording's documented attack and are still awaiting human review.`
-    : "All labels have been reviewed by hand.";
+    ? (S.suggested_labels === S.alerts ? `All ${S.alerts} labels are` : `${S.suggested_labels} of ${S.alerts} labels are`) +
+      ` suggested from each recording's documented attack and haven't been reviewed by hand yet, so these numbers ` +
+      `will be re-scored after that review.`
+    : "Every label has been reviewed by hand.";
+  $("desc").textContent = `${S.alerts} Sigma alerts from 10 public OTRF attack recordings, with each alert sent ` +
+    `to the model (${S.models.join(", ") || "model"}) in a single call.`;
 
-  const kpis = [
-    [pct(S.benign - S.fp_after, S.benign), "fewer false positives", `${S.benign} to ${S.fp_after}`],
-    [pct(S.tp_after, S.malicious), "of real attacks kept", `${S.tp_after} of ${S.malicious}`],
-    [String(S.missed), "attacks auto-closed", "only benign + high confidence closes"],
-    [String(S.queue_after), "alerts left for an analyst", `down from ${S.alerts}`],
+  const peak = Math.max(S.alerts, 1);
+  const stats = [
+    ["alerts in queue", S.alerts, S.queue_after],
+    ["false positives in queue", S.benign, S.fp_after],
+    ["attacks in queue", S.malicious, S.tp_after],
+    ["attacks closed by mistake", 0, S.missed],
   ];
-  for (const [v, l, m] of kpis) {
-    const k = el("div", null, "kpi");
-    k.append(el("div", v, "v"), el("div", l, "l"), el("div", m, "meta"));
-    $("kpis").append(k);
-  }
-  const groups = [["Alerts in the queue", S.alerts, S.queue_after], ["False positives", S.benign, S.fp_after],
-                  ["Real attacks kept", S.malicious, S.tp_after]];
-  const peak = Math.max(...groups.flatMap(g => [g[1], g[2]]));
-  for (const [name, before, after] of groups) {
-    const row = el("div", null, "bar-row"), track = el("div", null, "track");
-    row.append(el("div", name, "name"), track);
-    for (const [val, colour, who] of [[before, "#7d8590", "without"], [after, "var(--accent)", "with"]]) {
-      const b = el("div", null, "bar");
-      b.style.width = `calc(${(85 * val / peak).toFixed(2)}% )`;
-      b.style.background = colour;
-      b.title = `${name}, ${who} triage: ${val}`;
-      b.append(el("span", String(val)));
-      track.append(b);
+  for (const [name, a, b] of stats) {
+    const tr = el("tr"), bars = el("td");
+    for (const [v, c] of [[a, "spark"], [b, "spark after"]]) {
+      const s = el("span", null, c); s.style.width = `${Math.round(60 * v / peak)}px`; s.title = String(v);
+      bars.append(s);
     }
-    $("bars").append(row);
+    tr.append(el("td", name), el("td", String(a), "n"), el("td", String(b), "n"), bars);
+    $("stats").append(tr);
   }
+  const tr = el("tr");
+  tr.append(el("td", "false-positive reduction / recall"), el("td", "", "n"),
+            el("td", `${pct(S.benign - S.fp_after, S.benign)} / ${pct(S.tp_after, S.malicious)}`, "n"), el("td"));
+  $("stats").append(tr);
 
-  const rules = [...new Set(ROWS.map(r => r.rule))].sort();
-  for (const r of rules) $("f-rule").append(el("option", r));
-
+  for (const r of [...new Set(ROWS.map(r => r.rule))].sort()) {
+    const o = el("option", r); o.value = r; $("f-rule").append(o);
+  }
   const disagrees = (r) => (r.label === "malicious" && r.verdict === "benign") ||
                            (r.label === "benign" && r.verdict === "true_positive");
   let selected = null;
 
+  function section(title, node) {
+    const s = el("div", null, "section"); s.append(el("h3", title), node); return s;
+  }
   function detail(r) {
     const d = $("detail"); d.replaceChildren();
-    if (!r) { d.append(el("p", "Pick an alert to see the model's reasoning.", "meta")); return; }
-    d.append(el("h2", r.rule), el("div", `${r.dataset} · alert ${r.id}`, "meta"));
-    const flags = el("div", null, "row-flags");
-    flags.append(el("span", `label: ${r.label}`, "pill " + r.label),
-                 el("span", `${r.verdict} · ${r.confidence}`, "pill " + r.verdict),
-                 el("span", r.suppressed ? "auto-closed" : "kept in queue", "pill closed"));
-    d.append(flags);
-    d.append(el("h3", "Model reasoning"), el("p", r.reasoning));
+    if (!r) { d.append(el("div", "Select an alert to see its verdict and evidence.", "empty")); return; }
+    const h = el("h2", r.rule); d.append(h);
+    const kv = el("table", null, "kv"), body = el("tbody");
+    const rows = [["alert_id", r.id, "mono"], ["recording", r.dataset, "mono"], ["host", r.host, "mono"],
+                  ["user", r.user, "mono"], ["image", r.image, "mono"],
+                  ["label", `${r.label}${r.label_source ? " (" + r.label_source + ")" : ""}`, "t-" + r.label],
+                  ["verdict", `${r.verdict} / ${r.confidence}`, "t-" + r.verdict],
+                  ["outcome", r.suppressed ? "closed" : "kept in queue", ""],
+                  ["att&ck", r.technique, ""], ["model", `${r.model}${r.seconds ? ", " + r.seconds.toFixed(1) + " s" : ""}`, "mono"]];
+    for (const [k, v, c] of rows) {
+      if (!v || v === "-") continue;
+      const tr = el("tr"); tr.append(el("th", k), el("td", v, c)); body.append(tr);
+    }
+    kv.append(body); d.append(kv);
+    d.append(section("model reasoning", el("p", r.reasoning)));
     if (r.evidence && r.evidence.length) {
       const ul = el("ul"); for (const e of r.evidence) ul.append(el("li", e));
-      d.append(el("h3", "Key evidence"), ul);
+      d.append(section("key evidence", ul));
     }
-    d.append(el("h3", "ATT&CK"), el("p", r.technique));
-    d.append(el("h3", "Recommended action"), el("p", r.action));
-    if (r.command_line) { d.append(el("h3", "Command line / script"), el("pre", r.command_line)); }
-    const who = [r.image && `Image: ${r.image}`, r.user && `User: ${r.user}`, r.host && `Host: ${r.host}`]
-      .filter(Boolean).join("\n");
-    if (who) d.append(el("h3", "Process"), el("pre", who));
-    d.append(el("h3", `Why it is labelled ${r.label}` + (r.label_source ? ` (${r.label_source})` : "")),
-             el("p", r.label_note || "No note."));
-    d.append(el("p", `${r.model}${r.seconds ? ` · ${r.seconds.toFixed(1)} s` : ""}`, "meta"));
-    d.lastChild.style.marginTop = "14px";
+    d.append(section("recommended action", el("p", r.action)));
+    if (r.command_line) d.append(section("command line / script block", el("pre", r.command_line)));
+    d.append(section("label note", el("p", r.label_note || "-")));
   }
 
   function render() {
@@ -203,30 +201,27 @@
     const body = $("rows"); body.replaceChildren();
     for (const r of shown) {
       const tr = el("tr"); if (selected === r) tr.className = "sel";
-      const lab = el("td"); lab.append(el("span", r.label, "pill " + r.label));
-      const ver = el("td"); ver.append(el("span", r.verdict, "pill " + r.verdict));
-      ver.append(el("div", r.confidence + (r.suppressed ? " · auto-closed" : ""), "closed"));
-      tr.append(el("td", r.rule), el("td", r.dataset, "meta"), lab, ver);
+      tr.append(el("td", r.rule), el("td", r.dataset, "mono"), el("td", shortHost(r.host), "mono"),
+                el("td", r.label, "mono t-" + r.label), el("td", r.verdict, "mono t-" + r.verdict),
+                el("td", r.confidence, "mono"),
+                el("td", r.suppressed ? "closed" : "queue", "flag" + (disagrees(r) ? " diff" : "")));
       tr.tabIndex = 0;
       const pick = () => { selected = r; detail(r); render(); };
       tr.addEventListener("click", pick);
       tr.addEventListener("keydown", (e) => { if (e.key === "Enter") pick(); });
       body.append(tr);
     }
-    $("count").textContent = `${shown.length} of ${ROWS.length} alerts`;
+    $("count").textContent = `${shown.length}/${ROWS.length}`;
   }
-  for (const id of ["q", "f-label", "f-verdict", "f-outcome", "f-rule"]) {
-    $(id).addEventListener("input", render);
-  }
+  for (const id of ["q", "f-label", "f-verdict", "f-outcome", "f-rule"]) $(id).addEventListener("input", render);
   const params = new URLSearchParams(location.search);
   if (params.get("q")) $("q").value = params.get("q");
   if (params.get("outcome")) $("f-outcome").value = params.get("outcome");
   render(); detail(null);
 
-  const foot = $("foot");
-  foot.append(el("span", "Built from the saved verdicts with "), el("code", "triage-lab showcase"),
-              el("span", ". Only a benign verdict with high confidence closes an alert; errors and refusals stay " +
-                         "in the queue. Telemetry: OTRF Security Datasets (MIT). Rules: SigmaHQ (DRL 1.1)."));
+  $("foot").append(el("span", "Generated by "), el("code", "triage-lab showcase"),
+    el("span", " from the saved verdicts. Telemetry from OTRF Security Datasets (MIT) and rules from SigmaHQ (DRL 1.1). "),
+    (() => { const a = el("a", "Source"); a.href = "https://github.com/xJ-Babyx/llm-alert-triage-lab"; return a; })());
 })();
 </script>
 </body>

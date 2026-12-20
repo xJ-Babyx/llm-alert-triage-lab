@@ -6,6 +6,7 @@ as an option so the two can be compared on the same alerts.
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 
 import anthropic
@@ -34,7 +35,10 @@ class AnthropicProvider:
 
     def __init__(self) -> None:
         # Credentials come from ANTHROPIC_API_KEY or an `ant auth login` profile.
-        self.client = anthropic.Anthropic()
+        # TRIAGE_ANTHROPIC_API_KEY is a fallback for hosts that reserve the
+        # standard name, such as some cloud sandboxes.
+        api_key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("TRIAGE_ANTHROPIC_API_KEY")
+        self.client = anthropic.Anthropic(api_key=api_key) if api_key else anthropic.Anthropic()
         self.model = settings.anthropic_model
         self.effort = settings.anthropic_effort
 

@@ -101,7 +101,7 @@ def chart_svg(s: dict) -> str:
     fp_cut = 100 * (s["benign"] - s["fp_after"]) / s["benign"] if s["benign"] else 0
     recall = 100 * s["tp_after"] / s["malicious"] if s["malicious"] else 0
     out.append(f'<text x="{left}" y="{h - 18}" font-size="13" fill="#666666">'
-               f'{fp_cut:.1f}% fewer false positives · {recall:.0f}% of attacks kept · '
+               f'{fp_cut:.1f} per cent fewer false positives with {recall:.0f} per cent of attacks kept, '
                f'scored against suggested labels</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
