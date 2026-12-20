@@ -21,5 +21,5 @@
 <path d="M574.3,300 V164.4 q0,-4 4,-4 H634.3 q4,0 4,4 V300 Z" fill="#257de0"/>
 <text x="606.3" y="152.4" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">187</text>
 <text x="573.3" y="324" font-size="14" text-anchor="middle" fill="#191919">Real attacks kept</text>
-<text x="40" y="352" font-size="13" fill="#666666">76.5 per cent fewer false positives with 100 per cent of attacks kept, scored against suggested labels</text>
+<text x="40" y="352" font-size="13" fill="#666666">76.5 per cent fewer false positives with 100 per cent of attacks kept, scored against reviewed labels</text>
 </svg>

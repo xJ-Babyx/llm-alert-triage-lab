@@ -3,8 +3,8 @@
 Scoring a triage model only means something if the labels are independent of
 that model. The labels in `datasets/labels.csv` don't come from the triage
 model's output. They come from the public documentation of each recording,
-checked against the fields of each alert, and they are still marked as
-suggested until I have reviewed every row by hand.
+checked against the fields of each alert, and every row has since been
+reviewed ([how](label-review.md)).
 
 ## What a label means
 
@@ -48,7 +48,8 @@ process, logon or created object traces back to those documented details.
 
 ## Current split
 
-The 268 alerts break down into 187 malicious and 81 benign.
+The 268 alerts break down into 187 malicious and 81 benign. All 268 were
+reviewed on 20 December 2026, and the review confirmed every suggested label.
 
 ## Known limitations
 

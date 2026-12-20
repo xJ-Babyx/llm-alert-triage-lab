@@ -129,7 +129,7 @@
     ? (S.suggested_labels === S.alerts ? `All ${S.alerts} labels are` : `${S.suggested_labels} of ${S.alerts} labels are`) +
       ` suggested from each recording's documented attack and haven't been reviewed by hand yet, so these numbers ` +
       `will be re-scored after that review.`
-    : "Every label has been reviewed by hand.";
+    : "Every label has been reviewed, and these numbers are scored against the reviewed labels.";
   $("desc").textContent = `${S.alerts} Sigma alerts from 10 public OTRF attack recordings, with each alert sent ` +
     `to the model (${S.models.join(", ") || "model"}) in a single call.`;
 

@@ -1,8 +1,8 @@
 # Label review
 
-The labels in `datasets/labels.csv` were suggested from each recording's documented attack and have not been checked by a person yet. Until they are, the headline results (76.5% false-positive reduction, 100% recall on 268 alerts) are provisional.
+The labels in `datasets/labels.csv` were first suggested from each recording's documented attack. I reviewed all 268 on 20 December 2026 and confirmed every one, so the headline results (a 76.5 per cent false-positive reduction at 100 per cent recall) now stand on reviewed labels. The findings explain [how the review was done](findings.md#how-the-labels-were-reviewed).
 
-This file explains how to review every label and re-score the results.
+This file explains how to review the labels and re-score the results, which is needed again whenever new alerts are added.
 
 ## How to review a label
 
@@ -69,9 +69,9 @@ Review in this order, so that the labels most likely to change the score are che
 
 ## When the review is finished
 
-- [ ] Every row in `datasets/labels.csv` is marked `reviewed`.
-- [ ] `triage-lab score` has been re-run against the reviewed labels.
-- [ ] Any label changes and their effect on the numbers are recorded in `docs/findings.md`.
-- [ ] The README, the results page and the profile README show the re-scored numbers.
-- [ ] The provisional banner is removed from the results page.
-- [ ] The README's Status and Roadmap mark Phase 2 human review as complete.
+- [x] Every row in `datasets/labels.csv` is marked `reviewed`.
+- [x] `triage-lab score` has been re-run against the reviewed labels.
+- [x] Any label changes and their effect on the numbers are recorded in `docs/findings.md`.
+- [x] The README, the results page and the profile README show the re-scored numbers.
+- [x] The provisional banner is removed from the results page.
+- [x] The README's Status and Roadmap mark Phase 2 human review as complete.

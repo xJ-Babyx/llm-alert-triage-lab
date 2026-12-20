@@ -12,9 +12,9 @@ than take it on faith.
 
 > **76.5 per cent fewer false positives, with every attack kept.** On 268 alerts
 > from 10 public attack recordings, LLM triage (Claude Opus 5.5) closed 62 of the
-> 81 false positives and suppressed none of the 187 real attacks. These numbers
-> are scored against suggested labels taken from the datasets' own documentation,
-> and I will re-score them once I have reviewed every label by hand.
+> 81 false positives and suppressed none of the 187 real attacks. Every label has
+> been reviewed against the raw evidence and the datasets' own documentation
+> ([how](docs/label-review.md)), and the review changed none of them.
 
 **[Explore every alert and verdict](https://xj-babyx.github.io/llm-alert-triage-lab/)** ·
 [Findings](docs/findings.md) ·
@@ -126,12 +126,12 @@ along with the chart in `docs/img/`. `triage-lab review-sheet` and
 
 - [x] Phase 0: Elastic stack in Docker, project layout
 - [x] Phase 1: dataset replay, Sigma compilation and detection, plus the context builder and triage service
-- [x] Phase 2: ground-truth labels from the datasets' own documentation ([method](docs/labelling.md)), with my own review still to come
+- [x] Phase 2: ground-truth labels from the datasets' own documentation ([method](docs/labelling.md)), reviewed group by group
 - [x] Phase 3a: first results, 76.5% fewer false positives at 100% recall ([report](results/2026-12-20-claude-opus-5-5/report-anthropic.md), [findings](docs/findings.md))
 - [ ] Phase 3b: prompt iteration with host and user context, then a comparison against a local model
 - [ ] Phase 4: a live lab with a domain controller and a workstation running Sysmon and Atomic Red Team ([plan](lab/README.md))
 - [x] Phase 5a: results chart and explorer, plus the first write-up
-- [ ] Phase 5b: my manual label review, followed by a re-score
+- [x] Phase 5b: label review of all 268 alerts and a re-score (no labels changed, [findings](docs/findings.md#how-the-labels-were-reviewed))
 
 ## Repository layout
 
