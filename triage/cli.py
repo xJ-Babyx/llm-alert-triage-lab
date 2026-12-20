@@ -25,6 +25,8 @@ def main() -> None:
 
     sub.add_parser("label", help="add new alerts to datasets/labels.csv for hand labelling")
 
+    sub.add_parser("prelabel", help="fill suggested labels from datasets/labelling_rules.yml")
+
     p = sub.add_parser("score", help="score verdicts against the labels and write a report")
     p.add_argument("--provider", default=None)
 
@@ -44,6 +46,9 @@ def main() -> None:
     elif args.cmd == "label":
         from .evaluate import export_for_labelling
         export_for_labelling()
+    elif args.cmd == "prelabel":
+        from .evaluate import prelabel
+        prelabel()
     elif args.cmd == "score":
         from .config import settings
         from .evaluate import score

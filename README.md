@@ -14,8 +14,8 @@ recall**. Recall has to stay at 100%: an alert is only closed when the model
 says `benign` with `high` confidence, and every error, refusal or uncertain
 answer stays in the analyst queue.
 
-> Status: Phase 1 (replay pipeline and triage service) works. Labels and the
-> first results are next. See [Roadmap](#roadmap).
+> Status: the replay pipeline, triage service and ground-truth labels are in
+> place. First model results are next. See [Roadmap](#roadmap).
 
 ## How it works
 
@@ -44,7 +44,9 @@ flowchart LR
 * **Triage:** Claude through the Anthropic API with JSON-schema output and a
   server-side fallback if the model declines. A local Ollama model can run the
   same alerts for comparison.
-* **Ground truth:** `datasets/labels.csv`, one hand label per alert.
+* **Ground truth:** `datasets/labels.csv`, one label per alert with its reason,
+  built from each recording's documented attack, never from a model
+  ([method](docs/labelling.md)).
 
 ## Quick start
 
@@ -54,7 +56,7 @@ Needs Docker, Python 3.11+, and an Anthropic API account.
 cp .env.example .env
 make up          # Elasticsearch on localhost:9200, Kibana on localhost:5601
 make setup       # Python virtualenv
-make pipeline    # replay datasets, build rules, detect, export for labelling
+make pipeline    # replay datasets, build rules, detect, apply labels
 
 ant auth login   # or set ANTHROPIC_API_KEY in .env
 .venv/bin/triage-lab triage --limit 25   # small, cheap first run
@@ -62,7 +64,7 @@ ant auth login   # or set ANTHROPIC_API_KEY in .env
 ```
 
 Each command is also available on its own: `triage-lab ingest`,
-`build-rules`, `detect`, `triage`, `label`, `score`.
+`build-rules`, `detect`, `prelabel`, `triage`, `score`.
 
 ## Verdict format (illustrative example)
 
@@ -92,7 +94,7 @@ Each command is also available on its own: `triage-lab ingest`,
 
 - [x] Phase 0: Elastic stack in Docker, project layout
 - [x] Phase 1: dataset replay, Sigma compilation, detection runner, context builder, triage service
-- [ ] Phase 2: hand-label the alerts in `datasets/labels.csv`
+- [x] Phase 2: ground-truth labels from the datasets' own documentation ([method](docs/labelling.md)); human review in progress
 - [ ] Phase 3: first results, prompt iteration, Claude vs local model comparison
 - [ ] Phase 4: live lab with a domain controller, a workstation, Sysmon and Atomic Red Team ([plan](lab/README.md))
 - [ ] Phase 5: write-up and results chart
@@ -105,7 +107,7 @@ prompts/           system prompt for the triage model
 detections/        Sigma sources (pinned) and custom rules
 datasets/          dataset catalog and hand labels (no raw logs)
 lab/               Phase 4 live lab plan
-docs/              clean-room statement
+docs/              labelling method, clean-room statement
 tests/
 ```
 

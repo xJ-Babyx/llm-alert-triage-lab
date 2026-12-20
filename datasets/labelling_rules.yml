@@ -1,0 +1,133 @@
+# Suggested ground-truth labels, applied by `triage-lab prelabel`.
+#
+# Label meaning: "malicious" = the alert was caused by the simulated attack
+# (the attacker's process tree, or a logon or service the attack created).
+# "benign" = the alert was caused by normal background activity in the lab.
+#
+# Sources: each recording's OTRF metadata file (description, adversary_view
+# with the attacker's agent PIDs, hosts and commands), checked against the
+# alert's own fields. See docs/labelling.md.
+#
+# Rules are tried in order; the first match wins. `where` values are
+# case-insensitive regular expressions on raw event fields.
+
+rules:
+  # ---- Background noise (benign) ------------------------------------------
+  - rule: External Remote SMB Logon from Public IP
+    where: {TargetUserName: '.*\$$'}
+    label: benign
+    reason: >-
+      Kerberos network logon by a computer account (DC or event collector)
+      from loopback, IPv6 link-local or an internal 172.18.x.x address. The
+      rule's exclusions miss IPv6 and 172.16.0.0/12, so this is not a public IP.
+
+  - rule: Suspicious SYSTEM User Process Creation
+    where: {ParentImage: '.*\\Microsoft Monitoring Agent\\Agent\\MonitoringHost\.exe'}
+    label: benign
+    reason: >-
+      cscript.exe running MonitorKnowledgeDiscovery.vbs under the Microsoft
+      Monitoring Agent, a routine health-check script of the lab's log agent.
+
+  - rule: Alternate PowerShell Hosts - PowerShell Module
+    where: {Hostname: 'mordordc\..*'}
+    label: benign
+    reason: >-
+      PowerShell hosted in wmiprvse.exe as SYSTEM on the domain controller.
+      The documented attack runs WMI against WORKSTATION6, not the DC; this is
+      the DC's own configuration and monitoring scripts.
+
+  - rule: Password Policy Discovery With Get-AdDefaultDomainPasswordPolicy
+    where: {Hostname: 'mordordc\..*'}
+    label: benign
+    reason: >-
+      Script block run as SYSTEM on the domain controller from a configuration
+      module (localized MembershipCountMismatch messages), not from the
+      attacker's agent on WORKSTATION5.
+
+  # ---- Attack activity (malicious) ----------------------------------------
+  - rule: External Remote SMB Logon from Public IP
+    where: {TargetUserName: 'pgustavo', IpAddress: '172\.18\.39\.5'}
+    label: malicious
+    reason: >-
+      Network logon to WORKSTATION6 by the compromised user pgustavo from the
+      attacker's foothold WORKSTATION5 (172.18.39.5) during the documented
+      lateral movement. The rule's "public IP" premise is wrong, but the logon
+      itself is attacker activity.
+
+  - dataset: sam_copy_esentutl
+    rule: Esentutl Volume Shadow Copy Service Keys
+    label: malicious
+    reason: >-
+      VSS diagnostic registry writes made by the attacker's esentutl.exe
+      (PID 5136) while copying the SAM hive. A side effect, but caused by the attack.
+
+  - dataset: mshta_vbscript_psh
+    rule: Registry Tampering by Potentially Suspicious Processes
+    label: malicious
+    reason: >-
+      ZoneMap registry writes by the attacker-launched mshta.exe (PID 10980).
+      mshta writes these on start-up, so the writes are a side effect, but the
+      process is the documented attack.
+
+  - dataset: mimikatz_logonpasswords
+    label: malicious
+    reason: >-
+      Documented attack: Empire agent B7Y8G4XC (powershell.exe PID 1648 on
+      WORKSTATION5, user pgustavo) runs Mimikatz sekurlsa::logonpasswords.
+      The alert comes from that agent or its children.
+
+  - dataset: lsass_dump_comsvcs
+    label: malicious
+    reason: >-
+      Documented attack (Atomic Red Team T1003.001 test 3): rundll32.exe
+      comsvcs.dll MiniDump of LSASS to lsass-comsvcs.dmp, launched from PowerShell.
+
+  - dataset: sam_copy_esentutl
+    label: malicious
+    reason: >-
+      Documented attack (Atomic Red Team T1003.002 test 3): esentutl.exe /y /vss
+      copies the SAM hive to C:\ProgramData\SAM.
+
+  - dataset: launcher_vbs
+    label: malicious
+    reason: >-
+      Documented attack: Empire VBS launcher. wscript.exe starts an encoded
+      PowerShell stager (PID 2316) that checks in as agent K47LRAEP.
+
+  - dataset: mshta_vbscript_psh
+    label: malicious
+    reason: >-
+      Documented attack (Atomic Red Team T1218.005 test 2): mshta vbscript:Execute
+      runs PowerShell through Wscript.Shell.
+
+  - dataset: uac_bypass_fodhelper
+    label: malicious
+    reason: >-
+      Documented attack: Empire agent SP7B3U2X (PID 1376) runs
+      bypassuac_fodhelper, writing the ms-settings shell key and starting a
+      new elevated agent through fodhelper.exe.
+
+  - dataset: run_key_persistence
+    label: malicious
+    reason: >-
+      Documented attack: Empire agent 712ETU3B (PID 9076) writes an encoded
+      PowerShell stager to HKLM\...\CurrentVersion\Run\Updater.
+
+  - dataset: schtask_create
+    label: malicious
+    reason: >-
+      Documented attack: schtasks /create /S WORKSTATION6 registers a SYSTEM
+      ONSTART task disguised as \Microsoft\Windows\SoftwareProtectionPlatform\EventCacheManager.
+
+  - dataset: psexec_svcctl
+    label: malicious
+    reason: >-
+      Documented attack: Empire agent UF5MYK42 on WORKSTATION5 runs
+      invoke_psexec against WORKSTATION6, creating the "Updater" service that
+      starts an encoded PowerShell stager as SYSTEM.
+
+  - dataset: wmi_exec_method
+    label: malicious
+    reason: >-
+      Documented attack: Empire agent AWTK7BX5 on WORKSTATION5 runs invoke_wmi
+      against WORKSTATION6; WmiPrvSE.exe starts an encoded PowerShell stager.

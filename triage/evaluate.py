@@ -15,7 +15,7 @@ from .run import verdicts_file
 from .verdict import Verdict, suppressed
 
 LABELS = ROOT / "datasets" / "labels.csv"
-FIELDS = ["alert_id", "dataset", "rule", "label", "notes", "image", "command_line", "user", "host"]
+FIELDS = ["alert_id", "dataset", "rule", "label", "label_source", "notes", "image", "command_line", "user", "host"]
 HINT_FIELDS = {"image": ("Image", "ProcessName", "SourceImage", "NewProcessName"),
                "command_line": ("CommandLine", "ScriptBlockText", "HostApplication"),
                "user": ("User", "SubjectUserName", "TargetUserName", "AccountName"),
@@ -36,7 +36,7 @@ def read_labels() -> dict[str, dict]:
         return {row["alert_id"]: row for row in csv.DictReader(fh)}
 
 
-def export_for_labelling() -> None:
+def export_for_labelling(quiet: bool = False) -> None:
     """Add any new alerts to labels.csv with an empty label column to fill in."""
     rows = read_labels()
     added = 0
@@ -49,13 +49,18 @@ def export_for_labelling() -> None:
             "label": "", "notes": "", **{k: _first(ev, keys) for k, keys in HINT_FIELDS.items()},
         }
         added += 1
+    _write_labels(rows)
+    todo = sum(1 for r in rows.values() if not r["label"])
+    if not quiet:
+        print(f"  added {added} alerts to {LABELS.relative_to(ROOT)}; {todo} still need a label")
+
+
+def _write_labels(rows: dict[str, dict]) -> None:
     with LABELS.open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=FIELDS)
         writer.writeheader()
         for row in sorted(rows.values(), key=lambda r: (r["dataset"], r["rule"], r["alert_id"])):
             writer.writerow({k: row.get(k, "") for k in FIELDS})
-    todo = sum(1 for r in rows.values() if not r["label"])
-    print(f"  added {added} alerts to {LABELS.relative_to(ROOT)}; {todo} still need a label")
 
 
 def score(provider: str) -> str:
@@ -126,3 +131,44 @@ def score(provider: str) -> str:
     print(report)
     print(f"  saved {out}")
     return report
+
+
+LABEL_RULES = ROOT / "datasets" / "labelling_rules.yml"
+
+
+def _matches(rule: dict, alert: dict) -> bool:
+    import re
+    if "dataset" in rule and rule["dataset"] != alert["dataset"]:
+        return False
+    if "rule" in rule and rule["rule"] != alert["rule"]["title"]:
+        return False
+    for field, pattern in (rule.get("where") or {}).items():
+        if not re.fullmatch(pattern, str(alert["event"].get(field, "")), flags=re.IGNORECASE | re.DOTALL):
+            return False
+    return True
+
+
+def prelabel() -> None:
+    """Fill suggested labels from datasets/labelling_rules.yml.
+
+    Rows already marked label_source=reviewed are never changed."""
+    import yaml
+    rules = yaml.safe_load(LABEL_RULES.read_text())["rules"]
+    export_for_labelling(quiet=True)
+    rows = read_labels()
+    counts, unmatched = Counter(), []
+    for alert in load_alerts():
+        row = rows[alert["alert_id"]]
+        if row.get("label_source") == "reviewed":
+            counts["reviewed (kept)"] += 1
+            continue
+        rule = next((r for r in rules if _matches(r, alert)), None)
+        if rule is None:
+            unmatched.append(alert)
+            continue
+        row.update(label=rule["label"], notes=" ".join(rule["reason"].split()), label_source="suggested")
+        counts[rule["label"]] += 1
+    _write_labels(rows)
+    print(f"  suggested labels: {dict(counts)}")
+    for a in unmatched:
+        print(f"  NO RULE: {a['dataset']} | {a['rule']['title']} | {a['alert_id']}")

@@ -46,3 +46,19 @@ def test_score_counts_missed_attacks(tmp_path, monkeypatch):
     report = evaluate.score("fake")
     assert "**50.0%**" in report          # 1 of 2 false positives removed
     assert "Missed attacks (suppressed malicious) | 0 | **1**" in report
+
+
+def test_labelling_rule_matching():
+    alert = {"dataset": "psexec_svcctl", "rule": {"title": "External Remote SMB Logon from Public IP"},
+             "event": {"TargetUserName": "MORDORDC$", "IpAddress": "::1"}}
+    machine = {"rule": "External Remote SMB Logon from Public IP", "where": {"TargetUserName": r".*\$$"}}
+    user = {"rule": "External Remote SMB Logon from Public IP", "where": {"TargetUserName": "pgustavo"}}
+    assert evaluate._matches(machine, alert)
+    assert not evaluate._matches(user, alert)
+    assert not evaluate._matches({"dataset": "other"}, alert)
+
+
+def test_every_alert_in_rules_file_has_reason():
+    import yaml
+    rules = yaml.safe_load(evaluate.LABEL_RULES.read_text())["rules"]
+    assert all(r["label"] in ("malicious", "benign") and r["reason"].strip() for r in rules)
