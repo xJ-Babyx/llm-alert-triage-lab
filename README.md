@@ -1,24 +1,40 @@
 # LLM Alert Triage Lab
 
-Can a large language model cut false positives from noisy Sigma detections
-without hiding real attacks? This lab measures it.
+[![CI](https://github.com/xJ-Babyx/llm-alert-triage-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/xJ-Babyx/llm-alert-triage-lab/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![Sigma](https://img.shields.io/badge/detections-SigmaHQ-5a2d82)
+![Elastic](https://img.shields.io/badge/SIEM-Elasticsearch%209-005571)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**Can a large language model cut false positives from noisy Sigma detections
+without hiding real attacks?** This lab measures it.
+
+> **76.5% fewer false positives, 100% of attacks kept.** On 268 alerts from 10
+> public attack recordings, LLM triage (Claude Opus 5.5) closed 62 of 81 false
+> positives and suppressed none of the 187 real attacks.
+> Scored against suggested labels from the datasets' documentation; human
+> review is in progress.
+
+**[Explore every alert and verdict](https://xj-babyx.github.io/llm-alert-triage-lab/)** ·
+[Findings](docs/findings.md) ·
+[Full report](results/2026-12-20-claude-opus-5-5/report-anthropic.md) ·
+[Labelling method](docs/labelling.md)
+
+![Before and after triage](docs/img/results.svg)
 
 Public attack recordings are replayed into Elasticsearch, more than 2,000
 community Sigma rules raise alerts, and each alert goes to a model with the
 context an analyst would pull first: the triggering event, the process
 ancestry, and what the same process did next. The model returns a structured
-verdict, and the verdicts are scored against hand-labelled ground truth.
+verdict, and the verdicts are scored against labelled ground truth.
 
-The headline numbers are **false-positive reduction** and **true-positive
-recall**. Recall has to stay at 100%: an alert is only closed when the model
-says `benign` with `high` confidence, and every error, refusal or uncertain
-answer stays in the analyst queue.
+Recall has to stay at 100%: an alert is only closed when the model says
+`benign` with `high` confidence, and every error, refusal or uncertain answer
+stays in the analyst queue. That gate mattered: the model called six
+lateral-movement logons benign, but with medium confidence, so they were kept
+([why](docs/findings.md#1-the-confidence-gate-is-what-kept-recall-at-100)).
 
-> Status: first results are in. On 268 alerts from 10 OTRF recordings, Claude
-> Opus 5.5 cut false positives in the queue by **76.5%** (81 to 19) with
-> **100% recall** and no suppressed attacks. Labels are still the suggested
-> ones from the datasets' documentation, pending human review. Full report:
-> [results/2026-12-20-claude-opus-5-5](results/2026-12-20-claude-opus-5-5/report-anthropic.md).
+<p align="center"><img src="docs/img/demo.gif" alt="Results explorer: filtering to the alerts where the model and the label disagree, then reading the model's reasoning" width="860"></p>
 
 ## How it works
 
@@ -72,6 +88,8 @@ with only Python and an API key.
 
 Each command is also available on its own: `triage-lab ingest`,
 `build-rules`, `detect`, `prelabel`, `export-contexts`, `triage`, `score`.
+`triage-lab showcase <results folder>` builds the results explorer in `site/`
+and the chart in `docs/img/`.
 
 ## Verdict format (illustrative example)
 
@@ -104,17 +122,19 @@ Each command is also available on its own: `triage-lab ingest`,
 - [x] Phase 2: ground-truth labels from the datasets' own documentation ([method](docs/labelling.md)); human review in progress
 - [ ] Phase 3: first results ([done](results/2026-12-20-claude-opus-5-5/report-anthropic.md)), prompt iteration, Claude vs local model comparison
 - [ ] Phase 4: live lab with a domain controller, a workstation, Sysmon and Atomic Red Team ([plan](lab/README.md))
-- [ ] Phase 5: write-up and results chart
+- [ ] Phase 5: write-up ([first findings](docs/findings.md)), results chart and explorer (done), re-score after label review
 
 ## Repository layout
 
 ```
-triage/            Python package: ingest, rules, detect, context, providers, run, evaluate
+triage/            Python package: ingest, rules, detect, context, providers, run, evaluate, showcase
 prompts/           system prompt for the triage model
 detections/        Sigma sources (pinned) and custom rules
 datasets/          dataset catalog and hand labels (no raw logs)
 lab/               Phase 4 live lab plan
-docs/              labelling method, clean-room statement
+docs/              findings, labelling method, clean-room statement, images
+results/           saved verdicts and reports, one folder per run
+.github/workflows/ CI (lint, tests) and the GitHub Pages results page
 tests/
 ```
 

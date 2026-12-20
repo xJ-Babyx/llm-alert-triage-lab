@@ -1,6 +1,6 @@
 import json
 
-from triage import context, evaluate, run
+from triage import context, evaluate
 from triage.verdict import VERDICT_SCHEMA, Verdict, fail_open, suppressed
 
 
@@ -62,3 +62,26 @@ def test_every_alert_in_rules_file_has_reason():
     import yaml
     rules = yaml.safe_load(evaluate.LABEL_RULES.read_text())["rules"]
     assert all(r["label"] in ("malicious", "benign") and r["reason"].strip() for r in rules)
+
+
+def test_showcase_summary_and_escaping(tmp_path, monkeypatch):
+    from triage import showcase
+    run = tmp_path / "run"
+    run.mkdir()
+    base = {"reasoning": "</script><b>x</b>", "key_evidence": [], "attack_technique": "none",
+            "recommended_action": "a", "dataset": "d", "rule": "r", "seconds": 1.0, "meta": {}}
+    rows = [{"alert_id": "m1", "verdict": "true_positive", "confidence": "high", **base},
+            {"alert_id": "b1", "verdict": "benign", "confidence": "high", **base},
+            {"alert_id": "b2", "verdict": "benign", "confidence": "medium", **base}]
+    (run / "verdicts-test.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    labels = {"m1": {"label": "malicious"}, "b1": {"label": "benign"}, "b2": {"label": "benign"}}
+    monkeypatch.setattr(showcase, "read_labels", lambda: labels)
+    monkeypatch.setattr(showcase, "SITE_DIR", tmp_path / "site")
+    monkeypatch.setattr(showcase, "CHART", tmp_path / "chart.svg")
+    monkeypatch.setattr(showcase, "ROOT", tmp_path)
+    showcase.build(str(run))
+    s = showcase.summarise(showcase.load_rows(run))
+    assert (s["alerts"], s["fp_after"], s["tp_after"], s["missed"], s["queue_after"]) == (3, 1, 1, 0, 2)
+    page = (tmp_path / "site" / "index.html").read_text()
+    assert "</script><b>" not in page
+    assert "<svg" in (tmp_path / "chart.svg").read_text()

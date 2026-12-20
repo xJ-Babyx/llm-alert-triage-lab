@@ -34,6 +34,9 @@ def main() -> None:
     p = sub.add_parser("score", help="score verdicts against the labels and write a report")
     p.add_argument("--provider", default=None)
 
+    p = sub.add_parser("showcase", help="build the static results page and README chart from a results folder")
+    p.add_argument("results", help="for example results/2026-12-20-claude-opus-5-5")
+
     args = parser.parse_args()
     if args.cmd == "ingest":
         from .ingest import ingest
@@ -57,6 +60,9 @@ def main() -> None:
     elif args.cmd == "prelabel":
         from .evaluate import prelabel
         prelabel()
+    elif args.cmd == "showcase":
+        from .showcase import build
+        build(args.results)
     elif args.cmd == "score":
         from .config import settings
         from .evaluate import score

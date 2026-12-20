@@ -92,7 +92,8 @@ def score(provider: str) -> str:
     tokens_out = sum((verdicts[a]["meta"] or {}).get("output_tokens") or 0 for a in scored)
     seconds = sum(verdicts[a]["seconds"] for a in scored)
 
-    pct = lambda n, d: f"{100 * n / d:.1f}%" if d else "n/a"
+    def pct(n, d):
+        return f"{100 * n / d:.1f}%" if d else "n/a"
     lines = [
         f"# Triage results: {provider}",
         "",

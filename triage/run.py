@@ -11,7 +11,6 @@ from .detect import load_alerts
 from .es import client
 from .providers import get_provider
 
-
 CONTEXTS_FILE = DATA_DIR / "contexts.jsonl"
 
 

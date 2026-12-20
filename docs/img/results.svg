@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Alerts before and after LLM triage">
+<rect width="720" height="370" rx="12" fill="#ffffff"/>
+<text x="40" y="34" font-size="18" font-weight="600" fill="#191919">268 Sigma alerts, before and after LLM triage</text>
+<rect x="40" y="48" width="12" height="12" rx="2" fill="#9c9c9c"/>
+<text x="58" y="58" font-size="13" fill="#666666">Without triage</text>
+<rect x="170" y="48" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="188" y="58" font-size="13" fill="#666666">With triage</text>
+<line x1="40" x2="680" y1="300" y2="300" stroke="#d0d0d0"/>
+<path d="M81.7,300 V104.0 q0,-4 4,-4 H141.7 q4,0 4,4 V300 Z" fill="#9c9c9c"/>
+<text x="113.7" y="92.0" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">268</text>
+<path d="M147.7,300 V150.3 q0,-4 4,-4 H207.7 q4,0 4,4 V300 Z" fill="#257de0"/>
+<text x="179.7" y="138.3" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">206</text>
+<text x="146.7" y="324" font-size="14" text-anchor="middle" fill="#191919">Alerts in the queue</text>
+<path d="M295.0,300 V243.6 q0,-4 4,-4 H355.0 q4,0 4,4 V300 Z" fill="#9c9c9c"/>
+<text x="327.0" y="231.6" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">81</text>
+<path d="M361.0,300 V289.8 q0,-4 4,-4 H421.0 q4,0 4,4 V300 Z" fill="#257de0"/>
+<text x="393.0" y="277.8" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">19</text>
+<text x="360.0" y="324" font-size="14" text-anchor="middle" fill="#191919">False positives</text>
+<path d="M508.3,300 V164.4 q0,-4 4,-4 H568.3 q4,0 4,4 V300 Z" fill="#9c9c9c"/>
+<text x="540.3" y="152.4" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">187</text>
+<path d="M574.3,300 V164.4 q0,-4 4,-4 H634.3 q4,0 4,4 V300 Z" fill="#257de0"/>
+<text x="606.3" y="152.4" font-size="15" font-weight="600" text-anchor="middle" fill="#191919">187</text>
+<text x="573.3" y="324" font-size="14" text-anchor="middle" fill="#191919">Real attacks kept</text>
+<text x="40" y="352" font-size="13" fill="#666666">76.5% fewer false positives · 100% of attacks kept · scored against suggested labels</text>
+</svg>

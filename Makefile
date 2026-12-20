@@ -1,4 +1,4 @@
-.PHONY: up down setup pipeline test
+.PHONY: up down setup pipeline test lint showcase
 
 up:        ## start Elasticsearch and Kibana
 	docker compose up -d
@@ -17,3 +17,9 @@ pipeline:  ## replay datasets, build rules, detect, apply suggested labels
 
 test:
 	.venv/bin/pytest -q
+
+lint:
+	.venv/bin/ruff check .
+
+showcase:  ## rebuild site/index.html and docs/img/results.svg from the latest results
+	.venv/bin/triage-lab showcase results/2026-12-20-claude-opus-5-5
