@@ -14,8 +14,11 @@ recall**. Recall has to stay at 100%: an alert is only closed when the model
 says `benign` with `high` confidence, and every error, refusal or uncertain
 answer stays in the analyst queue.
 
-> Status: the replay pipeline, triage service and ground-truth labels are in
-> place. First model results are next. See [Roadmap](#roadmap).
+> Status: first results are in. On 268 alerts from 10 OTRF recordings, Claude
+> Opus 5.5 cut false positives in the queue by **76.5%** (81 to 19) with
+> **100% recall** and no suppressed attacks. Labels are still the suggested
+> ones from the datasets' documentation, pending human review. Full report:
+> [results/2026-12-20-claude-opus-5-5](results/2026-12-20-claude-opus-5-5/report-anthropic.md).
 
 ## How it works
 
@@ -99,7 +102,7 @@ Each command is also available on its own: `triage-lab ingest`,
 - [x] Phase 0: Elastic stack in Docker, project layout
 - [x] Phase 1: dataset replay, Sigma compilation, detection runner, context builder, triage service
 - [x] Phase 2: ground-truth labels from the datasets' own documentation ([method](docs/labelling.md)); human review in progress
-- [ ] Phase 3: first results, prompt iteration, Claude vs local model comparison
+- [ ] Phase 3: first results ([done](results/2026-12-20-claude-opus-5-5/report-anthropic.md)), prompt iteration, Claude vs local model comparison
 - [ ] Phase 4: live lab with a domain controller, a workstation, Sysmon and Atomic Red Team ([plan](lab/README.md))
 - [ ] Phase 5: write-up and results chart
 
